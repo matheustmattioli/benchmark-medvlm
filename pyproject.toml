@@ -1,0 +1,75 @@
+[tool.poetry]
+name = "med-granite-vision"
+version = "0.2.0"
+description = "Medical VLM experiments and Granite Vision integration"
+authors = [
+  "matheustmattioli <matheus.mattioli@hotmail.com>",
+  "Jurandy Almeida <jurandy.almeida@ufscar.br>",
+]
+readme = "README.md"
+packages = [
+  { include = "med_vlm", from = "src" },
+  { include = "med_granite_vision", from = "src" },
+]
+
+[tool.poetry.dependencies]
+python = ">=3.13,<3.15"
+pandas = ">=2.3.3,<3.0.0"
+matplotlib = ">=3.10.7,<4.0.0"
+numpy = ">=2.3.4,<3.0.0"
+datasets = ">=4.4.1,<5.0.0"
+jupyter = ">=1.1.1,<2.0.0"
+ipykernel = ">=7.1.0,<8.0.0"
+pillow = ">=12.0.0,<13.0.0"
+transformers = ">=5.0.0"
+evaluate = ">=0.4.1,<1.0.0"
+peft = ">=0.9.0,<1.0.0"
+accelerate = ">=0.21.0,<1.0.0"
+sacrebleu = ">=2.4.0,<3.0.0"
+sentencepiece = ">=0.1.99,<1.0.0"
+nltk = ">=3.8,<4.0.0"
+rouge-score = ">=0.1.2,<1.0.0"
+absl-py = ">=1.0.0,<3.0.0"
+opencv-python = ">=4.8.1,<5.0.0"
+torch = "^2.10.0"
+torchvision = "^0.25.0"
+wandb = ">=0.19.0,<1.0.0"
+num2words = ">=0.5.13,<1.0.0"
+calflops = ">=0.3.0,<1.0.0"
+bert-score = ">=0.3.13,<1.0.0"
+
+[tool.poetry.group.dev.dependencies]
+ruff = ">=0.15.2,<0.16.0"
+pytest = ">=9.0.2,<10.0.0"
+pytest-cov = ">=7.0.0,<8.0.0"
+pre-commit = "^4.5.1"
+
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["src/med_vlm/tests"]
+addopts = "--no-cov-on-fail --cov=med_vlm --cov-report=term-missing --cov-fail-under=80"
+
+[tool.coverage.run]
+source = ["med_vlm"]
+omit = [
+  "*/tests/*",
+  "*/__init__.py",
+  "src/med_vlm/run_experiment.py",
+  "src/med_vlm/run_many.py",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["med_vlm", "med_granite_vision"]
+known-third-party = ["wandb", "torch", "torchvision", "accelerate", "transformers", "peft", "datasets", "yaml", "PIL", "numpy", "pandas", "cv2"]
