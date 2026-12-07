@@ -3,6 +3,8 @@
 [![Python](https://img.shields.io/badge/python-3.13-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.10-ee4c2c?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![CIARP 2026](https://img.shields.io/badge/CIARP-2026-4b8bbe)](#citation)
+
+[![Paper](https://img.shields.io/badge/Paper-Springer%20LNCS-0a5ca8)](https://doi.org/10.1007/978-3-032-43214-8_24)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 # Domain-Specific Encoders Don't Always Win: Parameter-Efficient Adaptation of Compact VLMs to Medical Imaging
@@ -121,11 +123,11 @@ pip install -e .
 
 ### Setup environment variables
 
-| Variable | Required | Description |
-|---|---|---|
-| `WANDB_API_KEY` | Only if `logging.wandb_project` is set in the config | Weights & Biases key. You can also run `wandb login` once. Remove the `logging` block from a config to run without W&B. |
-| `HF_TOKEN` | Optional | Hugging Face token, read by `huggingface_hub` when downloading models and datasets. |
-| `CUDA_VISIBLE_DEVICES` | Optional | Selects the GPU. In the paper, each model–PEFT run used a single GPU. |
+| Variable               | Required                                             | Description                                                                                                             |
+| ---------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `WANDB_API_KEY`        | Only if `logging.wandb_project` is set in the config | Weights & Biases key. You can also run `wandb login` once. Remove the `logging` block from a config to run without W&B. |
+| `HF_TOKEN`             | Optional                                             | Hugging Face token, read by `huggingface_hub` when downloading models and datasets.                                     |
+| `CUDA_VISIBLE_DEVICES` | Optional                                             | Selects the GPU. In the paper, each model–PEFT run used a single GPU.                                                   |
 
 ## Usage
 
@@ -140,11 +142,11 @@ pip install -e .
 
 ### Overview
 
-| Entrypoint | Purpose |
-|---|---|
-| `med_vlm.run_experiment` | Loads a model and dataset, applies the PEFT method, trains, evaluates and saves a result JSON (metrics + efficiency) to `outputs_dir`. |
-| `med_vlm.run_many` | Runs a list or a directory of YAML configs sequentially and writes `summary.csv`. |
-| `med_vlm.analyze_results` | Aggregates result JSONs into a CSV, a LaTeX table and quality/efficiency charts (PDF and PNG). |
+| Entrypoint                 | Purpose                                                                                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `med_vlm.run_experiment`   | Loads a model and dataset, applies the PEFT method, trains, evaluates and saves a result JSON (metrics + efficiency) to `outputs_dir`.                      |
+| `med_vlm.run_many`         | Runs a list or a directory of YAML configs sequentially and writes `summary.csv`.                                                                           |
+| `med_vlm.analyze_results`  | Aggregates result JSONs into a CSV, a LaTeX table and quality/efficiency charts (PDF and PNG).                                                              |
 | `med_granite_vision.train` | Standalone CLI for the Granite Vision encoder-swap experiment (the same model is also reachable from `run_experiment` via the `clip_encoder` config block). |
 
 ### Running a single experiment
@@ -170,39 +172,40 @@ poetry run python -m med_vlm.run_many \
             src/med_vlm/configs/smolvlm2_dora_combined.yaml
 ```
 
-| Option | Default | Description |
-|---|---|---|
-| `--configs` | – | One or more YAML config paths. |
-| `--config-dir` | – | Directory; every `*.yaml` / `*.yml` file in it is run. |
-| `--summary-csv` | `./outputs/summary.csv` | Where to write the summary of all runs. |
+| Option          | Default                 | Description                                            |
+| --------------- | ----------------------- | ------------------------------------------------------ |
+| `--configs`     | –                       | One or more YAML config paths.                         |
+| `--config-dir`  | –                       | Directory; every `*.yaml` / `*.yml` file in it is run. |
+| `--summary-csv` | `./outputs/summary.csv` | Where to write the summary of all runs.                |
 
 ### Configuration files
 
 Each experiment is one YAML file in `src/med_vlm/configs/`. File names follow
 `<model>_<peft>_<dataset>.yaml`. The main keys are:
 
-| Key | Description |
-|---|---|
-| `model` | Model key from `ModelName` in `src/med_vlm/enums.py` (`GRANITE_VISION`, `QWEN2VL`, `SMOLVLM`, `MEDVLM`, `LLAVA_MED`, `BLIP`). |
-| `dataset` | Dataset key from `DatasetName` (`SLAKE`, `VQA_MED`, `PATH_VQA`, `VQA_RAD`, `KVASIR_VQA`, or `COMBINED` for the union of the first four). |
-| `peft` | `LORA`, `DORA`, `ADALORA` or `NONE` (zero-shot). |
-| `peft_config` | Arguments passed to the PEFT config (rank, alpha, target modules, ...). |
-| `train` | Learning rate, warm-up ratio, epochs, batch size, gradient accumulation, max length, checkpointing. |
-| `eval` | Split, batch size, `max_new_tokens`, and optional `num_samples` (random test subset). |
-| `clip_encoder` | Only for the encoder swap: Hugging Face id and output width of the medical CLIP encoder. |
-| `preprocessing` / `augmentation` | Image preprocessing (denoising, CLAHE) and training-time augmentation. |
-| `logging` | W&B project and run name. |
-| `outputs_dir` | Where the result JSON is written. |
+| Key                              | Description                                                                                                                              |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `model`                          | Model key from `ModelName` in `src/med_vlm/enums.py` (`GRANITE_VISION`, `QWEN2VL`, `SMOLVLM`, `MEDVLM`, `LLAVA_MED`, `BLIP`).            |
+| `dataset`                        | Dataset key from `DatasetName` (`SLAKE`, `VQA_MED`, `PATH_VQA`, `VQA_RAD`, `KVASIR_VQA`, or `COMBINED` for the union of the first four). |
+| `peft`                           | `LORA`, `DORA`, `ADALORA` or `NONE` (zero-shot).                                                                                         |
+| `peft_config`                    | Arguments passed to the PEFT config (rank, alpha, target modules, ...).                                                                  |
+| `train`                          | Learning rate, warm-up ratio, epochs, batch size, gradient accumulation, max length, checkpointing.                                      |
+| `eval`                           | Split, batch size, `max_new_tokens`, and optional `num_samples` (random test subset).                                                    |
+| `clip_encoder`                   | Only for the encoder swap: Hugging Face id and output width of the medical CLIP encoder.                                                 |
+| `preprocessing` / `augmentation` | Image preprocessing (denoising, CLAHE) and training-time augmentation.                                                                   |
+| `logging`                        | W&B project and run name.                                                                                                                |
+| `outputs_dir`                    | Where the result JSON is written.                                                                                                        |
 
 ### Reproducing the paper
 
-| Paper experiment | Configs |
-|---|---|
-| Encoder ablation (500-question subset of the combined test split) | `granite_vision_{lora,dora}_{pubmedclip,medclip}_combined.yaml`, `granite_vision_adalora_pubmedclip_combined.yaml` |
-| Cross-model comparison (full combined test split) | `granite_vision_{lora,dora,adalora}_combined.yaml`, `qwen2vl_{lora,dora,adalora}_combined.yaml`, `smolvlm_lora_combined.yaml`, `smolvlm2_{dora,adalora}_combined.yaml` |
-| MedVLM-R1 zero-shot reference | `medvlm_zeroshot_combined.yaml` |
+| Paper experiment                                                  | Configs                                                                                                                                                                |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Encoder ablation (500-question subset of the combined test split) | `granite_vision_{lora,dora}_{pubmedclip,medclip}_combined.yaml`, `granite_vision_adalora_pubmedclip_combined.yaml`                                                     |
+| Cross-model comparison (full combined test split)                 | `granite_vision_{lora,dora,adalora}_combined.yaml`, `qwen2vl_{lora,dora,adalora}_combined.yaml`, `smolvlm_lora_combined.yaml`, `smolvlm2_{dora,adalora}_combined.yaml` |
+| MedVLM-R1 zero-shot reference                                     | `medvlm_zeroshot_combined.yaml`                                                                                                                                        |
 
 > [!NOTE]
+>
 > - The 500-question subset is drawn with `datasets.Dataset.shuffle(seed=123)`
 >   (see `_select_n` in `src/med_vlm/run_experiment.py`) when `eval.num_samples: 500`
 >   is set.
@@ -230,18 +233,18 @@ poetry run python -m med_granite_vision.train \
   --dataset COMBINED
 ```
 
-| Option | Default | Description |
-|---|---|---|
-| `--clip_encoder_id` | required | Hugging Face id of the medical CLIP encoder. |
-| `--clip_out_dim` | required | Hidden size of the CLIP vision model. |
-| `--dataset` | `COMBINED` | `DatasetName` key. |
-| `--output_dir` | `./outputs/encoder_swap` | Output directory. |
-| `--epochs` | `3` | Training epochs. |
-| `--batch_size` / `--eval_batch_size` | `1` / `1` | Per-device batch sizes. |
-| `--grad_accum_steps` | `16` | Gradient accumulation steps. |
-| `--lr` | `2e-4` | Learning rate. |
-| `--max_length` | `512` | Max sequence length. |
-| `--lora_r` / `--lora_alpha` | `16` / `32` | LoRA rank and alpha. |
+| Option                               | Default                  | Description                                  |
+| ------------------------------------ | ------------------------ | -------------------------------------------- |
+| `--clip_encoder_id`                  | required                 | Hugging Face id of the medical CLIP encoder. |
+| `--clip_out_dim`                     | required                 | Hidden size of the CLIP vision model.        |
+| `--dataset`                          | `COMBINED`               | `DatasetName` key.                           |
+| `--output_dir`                       | `./outputs/encoder_swap` | Output directory.                            |
+| `--epochs`                           | `3`                      | Training epochs.                             |
+| `--batch_size` / `--eval_batch_size` | `1` / `1`                | Per-device batch sizes.                      |
+| `--grad_accum_steps`                 | `16`                     | Gradient accumulation steps.                 |
+| `--lr`                               | `2e-4`                   | Learning rate.                               |
+| `--max_length`                       | `512`                    | Max sequence length.                         |
+| `--lora_r` / `--lora_alpha`          | `16` / `32`              | LoRA rank and alpha.                         |
 
 ### Analyzing results
 
@@ -264,13 +267,13 @@ make install        # poetry install + pre-commit install
 
 Make targets:
 
-| Target | Description |
-|---|---|
-| `make lint` | Run `ruff check` and `ruff format --check`. |
-| `make lint-fix` | Fix lint and formatting issues. |
-| `make unit-tests` | Run the unit tests (`pytest`, with coverage). |
-| `make unit-tests-ci` | Run the tests and write `coverage.xml`. |
-| `make clean` | Remove caches and build artifacts. |
+| Target               | Description                                   |
+| -------------------- | --------------------------------------------- |
+| `make lint`          | Run `ruff check` and `ruff format --check`.   |
+| `make lint-fix`      | Fix lint and formatting issues.               |
+| `make unit-tests`    | Run the unit tests (`pytest`, with coverage). |
+| `make unit-tests-ci` | Run the tests and write `coverage.xml`.       |
+| `make clean`         | Remove caches and build artifacts.            |
 
 ## Citation
 
@@ -280,8 +283,14 @@ If you find this work useful, please cite:
 @inproceedings{mattioli2026domain,
   title     = {Domain-Specific Encoders Don't Always Win: Parameter-Efficient Adaptation of Compact {VLMs} to Medical Imaging},
   author    = {Mattioli, Matheus and Almeida, Jurandy},
-  booktitle = {Iberoamerican Congress on Pattern Recognition (CIARP)},
-  year      = {2026}
+  booktitle = {Progress in Pattern Recognition, Image Analysis, Computer Vision, and Applications (CIARP 2026)},
+  editor    = {Bustio-Mart{\'i}nez, L{\'a}zaro and Hern{\'a}ndez-Garc{\'i}a, Ruber and Trujillo-Fern{\'a}ndez, Felipe Antonio},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {17168},
+  pages     = {345--360},
+  publisher = {Springer, Cham},
+  year      = {2027},
+  doi       = {10.1007/978-3-032-43214-8_24}
 }
 ```
 
